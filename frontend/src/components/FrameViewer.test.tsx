@@ -58,7 +58,7 @@ describe("FrameViewer", () => {
 
         fireEvent.error(screen.getByAltText("Grad-CAM heatmap"));
 
-        expect(screen.getByText("Could not load the heatmap.")).toBeInTheDocument();
+        expect(screen.getByText("Could not load the heatmap. Analyses expire after 30 minutes; analyze the video again.")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Hide heatmap" })).toBeDisabled();
     });
 });

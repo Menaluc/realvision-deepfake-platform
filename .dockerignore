@@ -1,0 +1,30 @@
+# Only backend/ and frontend/ sources go into the image; the Dockerfile
+# copies what it needs from them
+
+.git
+.claude
+docs
+samples
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+
+# Never in the image: weights are downloaded at startup or mounted
+backend/models
+backend/.venv
+backend/tests
+backend/scripts
+backend/v1_reference
+
+frontend/node_modules
+frontend/dist
+frontend/coverage
+
+.env
+.env.*
+*.mp4
+*.mov
+*.avi
+*.webm
+*.mkv

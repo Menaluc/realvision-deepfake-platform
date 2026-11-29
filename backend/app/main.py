@@ -9,8 +9,10 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api.error_handlers import register_error_handlers
+from app.api.rate_limit import RateLimiter, UploadRateLimitMiddleware
 from app.api.routes import analyses, health, model
 from app.api.upload_limit import UploadLimitMiddleware
+from app.checkpoint import resolve_checkpoint
 from app.config import Settings
 from app.ml.predictor import ModelLoadError, Predictor
 from app.storage.analysis_cache import AnalysisCache
@@ -20,13 +22,15 @@ logger = logging.getLogger(__name__)
 
 def load_predictor(settings: Settings) -> Predictor | None:
     """Returns the loaded predictor, or None to start degraded."""
+    checkpoint = resolve_checkpoint(settings)
+
     try:
-        predictor = Predictor.load(settings.checkpoint_path, settings.device)
+        predictor = Predictor.load(checkpoint, settings.device)
     except ModelLoadError as error:
         logger.warning("Starting in degraded mode: %s", error)
         return None
 
-    logger.info("Model loaded from %s on %s", settings.checkpoint_path, settings.device)
+    logger.info("Model loaded from %s on %s", checkpoint, settings.device)
     return predictor
 
 
@@ -70,8 +74,18 @@ def create_app(settings: Settings | None = None, predictor=None) -> FastAPI:
         ttl_seconds=settings.cache_ttl_seconds,
     )
 
+    # None turns the limit off
+    app.state.rate_limiter = (
+        RateLimiter(settings.rate_limit_uploads, settings.rate_limit_window_seconds)
+        if settings.rate_limit_uploads > 0
+        else None
+    )
+
     register_error_handlers(app)
     app.add_middleware(UploadLimitMiddleware)
+    # Added last, so it runs first: a client over its limit gets 429 before
+    # the size check
+    app.add_middleware(UploadRateLimitMiddleware)
 
     app.include_router(health.router)
     app.include_router(model.router)

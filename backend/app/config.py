@@ -23,6 +23,20 @@ class Settings:
     temp_dir: Path | None = None
     # The built frontend (npm run build), served at "/" when it exists
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+    # Hugging Face model repo to download the checkpoint from when
+    # checkpoint_path does not exist; None = never download. A private repo
+    # needs a read token in HF_TOKEN, which huggingface_hub reads itself.
+    hf_model_repo: str | None = None
+    hf_model_filename: str = "baseline_best.pt"
+    # Uploads (POST /api/analyses) allowed per client IP in each window;
+    # 0 turns the limit off
+    rate_limit_uploads: int = 10
+    rate_limit_window_seconds: float = 10 * 60
+    # Reverse proxies in front of the app that append to X-Forwarded-For.
+    # 0 = use the connection's address (local runs). Behind N proxies the
+    # client is the Nth address from the right: entries further left were
+    # sent by the client and can be forged.
+    trusted_proxy_hops: int = 0
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -47,4 +61,17 @@ class Settings:
             max_upload_bytes=read("MAX_UPLOAD_BYTES", defaults.max_upload_bytes, int),
             temp_dir=read("TEMP_DIR", defaults.temp_dir, Path),
             frontend_dist=read("FRONTEND_DIST", defaults.frontend_dist, Path),
+            hf_model_repo=read("HF_MODEL_REPO", defaults.hf_model_repo, str),
+            hf_model_filename=read(
+                "HF_MODEL_FILENAME", defaults.hf_model_filename, str
+            ),
+            rate_limit_uploads=read(
+                "RATE_LIMIT_UPLOADS", defaults.rate_limit_uploads, int
+            ),
+            rate_limit_window_seconds=read(
+                "RATE_LIMIT_WINDOW_SECONDS", defaults.rate_limit_window_seconds, float
+            ),
+            trusted_proxy_hops=read(
+                "TRUSTED_PROXY_HOPS", defaults.trusted_proxy_hops, int
+            ),
         )

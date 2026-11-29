@@ -28,6 +28,11 @@ export function UploadView({ fileName, isAnalyzing, error, onFile, onAnalyze }: 
                 </button>
 
                 <div className="error">{error}</div>
+
+                <p className="privacy-note">
+                    Videos are not stored. The sampled frames stay in memory for 30 minutes, then are deleted.
+                    Only upload videos you have the right to share. Results are a model's estimate, not a forensic verdict.
+                </p>
             </div>
         </div>
     );

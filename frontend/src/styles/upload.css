@@ -57,3 +57,11 @@ input[type="file"] {
     text-align: center;
     font-size: 13.5px;
 }
+
+.privacy-note {
+    color: var(--muted);
+    margin: 16px 0 0;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+}

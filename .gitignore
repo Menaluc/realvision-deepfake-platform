@@ -29,3 +29,6 @@ coverage/
 .env.*
 .DS_Store
 Thumbs.db
+
+# Local exports of the docs, not committed
+docs/*.pdf
