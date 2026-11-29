@@ -101,6 +101,9 @@ All optional, read from the environment at startup:
 | `REALVISION_CACHE_TTL_SECONDS` | `1800` | How long an analysis's frames stay available |
 | `REALVISION_TEMP_DIR` | system temp | Where uploads are written while they are checked |
 | `REALVISION_FRONTEND_DIST` | `frontend/dist` | The built frontend to serve |
+| `REALVISION_RATE_LIMIT_UPLOADS` | `10` | Uploads allowed per client IP in each window; `0` turns the limit off. Over the limit: `429 RATE_LIMITED` with `Retry-After` |
+| `REALVISION_RATE_LIMIT_WINDOW_SECONDS` | `600` | The rate-limit window |
+| `REALVISION_TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front of the app. `0` uses the connection's address; behind N proxies the client IP is the Nth entry from the right of `X-Forwarded-For` |
 
 A value that can't be parsed stops the app at startup.
 
@@ -144,7 +147,7 @@ Most tests need neither the checkpoint nor real videos: unit tests use random we
 - **No face detection.** Frames are center-cropped to 224×224. When the face isn't near the center of the frame, part of it may be cut off.
 - **Frames are averaged**, so the model can't see artifacts that only show up as motion between frames.
 - **One analysis at a time.** A single lock serializes inference and Grad-CAM; other requests wait.
-- **In-memory cache, one worker.** Analyses are lost on restart and expire after 30 minutes.
+- **In-memory cache, one worker.** Analyses are lost on restart and expire after 30 minutes. The upload rate limit is in memory too, and resets on restart.
 - **The upload is decoded twice:** once to validate it, once to sample its frames.
 
 ## Layout

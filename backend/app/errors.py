@@ -38,6 +38,12 @@ class UnsupportedMediaType(AppError):
     message = "The file is not a video."
 
 
+class RateLimited(AppError):
+    status_code = 429
+    code = "RATE_LIMITED"
+    message = "Too many uploads. Please wait a few minutes and try again."
+
+
 class AnalysisNotFound(AppError):
     status_code = 404
     code = "ANALYSIS_NOT_FOUND"

@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api.error_handlers import register_error_handlers
+from app.api.rate_limit import RateLimiter, UploadRateLimitMiddleware
 from app.api.routes import analyses, health, model
 from app.api.upload_limit import UploadLimitMiddleware
 from app.config import Settings
@@ -70,8 +71,18 @@ def create_app(settings: Settings | None = None, predictor=None) -> FastAPI:
         ttl_seconds=settings.cache_ttl_seconds,
     )
 
+    # None turns the limit off
+    app.state.rate_limiter = (
+        RateLimiter(settings.rate_limit_uploads, settings.rate_limit_window_seconds)
+        if settings.rate_limit_uploads > 0
+        else None
+    )
+
     register_error_handlers(app)
     app.add_middleware(UploadLimitMiddleware)
+    # Added last, so it runs first: a client over its limit gets 429 before
+    # the size check
+    app.add_middleware(UploadRateLimitMiddleware)
 
     app.include_router(health.router)
     app.include_router(model.router)
