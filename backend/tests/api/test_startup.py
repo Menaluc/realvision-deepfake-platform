@@ -35,6 +35,7 @@ def test_settings_are_read_from_the_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("REALVISION_DEVICE", "cuda")
     monkeypatch.setenv("REALVISION_CACHE_MAX_ENTRIES", "5")
     monkeypatch.setenv("REALVISION_FRONTEND_DIST", str(tmp_path / "dist"))
+    monkeypatch.setenv("REALVISION_HF_MODEL_REPO", "someone/model")
     monkeypatch.setenv("REALVISION_RATE_LIMIT_UPLOADS", "3")
     monkeypatch.setenv("REALVISION_RATE_LIMIT_WINDOW_SECONDS", "90")
     monkeypatch.setenv("REALVISION_TRUSTED_PROXY_HOPS", "1")
@@ -45,6 +46,7 @@ def test_settings_are_read_from_the_environment(tmp_path, monkeypatch):
     assert settings.device == "cuda"
     assert settings.cache_max_entries == 5
     assert settings.frontend_dist == tmp_path / "dist"
+    assert settings.hf_model_repo == "someone/model"
     assert settings.rate_limit_uploads == 3
     assert settings.rate_limit_window_seconds == 90
     assert settings.trusted_proxy_hops == 1

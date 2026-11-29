@@ -101,6 +101,8 @@ All optional, read from the environment at startup:
 | `REALVISION_CACHE_TTL_SECONDS` | `1800` | How long an analysis's frames stay available |
 | `REALVISION_TEMP_DIR` | system temp | Where uploads are written while they are checked |
 | `REALVISION_FRONTEND_DIST` | `frontend/dist` | The built frontend to serve |
+| `REALVISION_HF_MODEL_REPO` | unset | Hugging Face model repo to download the checkpoint from when the local file is missing. A private repo needs a read token in `HF_TOKEN` |
+| `REALVISION_HF_MODEL_FILENAME` | `baseline_best.pt` | The checkpoint's file name in that repo |
 | `REALVISION_RATE_LIMIT_UPLOADS` | `10` | Uploads allowed per client IP in each window; `0` turns the limit off. Over the limit: `429 RATE_LIMITED` with `Retry-After` |
 | `REALVISION_RATE_LIMIT_WINDOW_SECONDS` | `600` | The rate-limit window |
 | `REALVISION_TRUSTED_PROXY_HOPS` | `0` | Reverse proxies in front of the app. `0` uses the connection's address; behind N proxies the client IP is the Nth entry from the right of `X-Forwarded-For` |

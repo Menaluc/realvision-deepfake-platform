@@ -12,6 +12,7 @@ from app.api.error_handlers import register_error_handlers
 from app.api.rate_limit import RateLimiter, UploadRateLimitMiddleware
 from app.api.routes import analyses, health, model
 from app.api.upload_limit import UploadLimitMiddleware
+from app.checkpoint import resolve_checkpoint
 from app.config import Settings
 from app.ml.predictor import ModelLoadError, Predictor
 from app.storage.analysis_cache import AnalysisCache
@@ -21,13 +22,15 @@ logger = logging.getLogger(__name__)
 
 def load_predictor(settings: Settings) -> Predictor | None:
     """Returns the loaded predictor, or None to start degraded."""
+    checkpoint = resolve_checkpoint(settings)
+
     try:
-        predictor = Predictor.load(settings.checkpoint_path, settings.device)
+        predictor = Predictor.load(checkpoint, settings.device)
     except ModelLoadError as error:
         logger.warning("Starting in degraded mode: %s", error)
         return None
 
-    logger.info("Model loaded from %s on %s", settings.checkpoint_path, settings.device)
+    logger.info("Model loaded from %s on %s", checkpoint, settings.device)
     return predictor
 
 
