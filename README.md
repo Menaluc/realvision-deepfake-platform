@@ -113,6 +113,17 @@ A value that can't be parsed stops the app at startup.
 
 If the checkpoint is missing or can't be loaded, the reason is logged and the app runs **degraded**: the page and `/api/health` still work, `/api/health` answers `503 { "status": "degraded", "modelLoaded": false }`, and uploads get `503 MODEL_UNAVAILABLE`. Anything that checks readiness should read `/api/health`, not just whether the process is up.
 
+### Docker
+
+The [Dockerfile](Dockerfile) builds the frontend and installs the CPU-only PyTorch build. The image has no checkpoint: mount one, or set `REALVISION_HF_MODEL_REPO`.
+
+```bash
+docker build -t realvision .
+docker run -p 7860:7860   -v "$PWD/backend/models/baseline_best.pt:/home/user/app/backend/models/baseline_best.pt:ro"   realvision
+```
+
+Open http://localhost:7860. Behind a reverse proxy, set `REALVISION_TRUSTED_PROXY_HOPS` to the number of proxies so the rate limit sees each client's own address.
+
 ## API
 
 | Method & path | Returns |
