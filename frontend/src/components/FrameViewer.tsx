@@ -69,7 +69,7 @@ export function FrameViewer({ frame, frameCount, prediction, onClose }: FrameVie
 
                 <p className="viewer-caption">
                     {heatmapStatus === "error"
-                        ? <span className="frames-error">Could not load the heatmap.</span>
+                        ? <span className="frames-error">Could not load the heatmap. Analyses expire after 30 minutes; analyze the video again.</span>
                         : showHeatmap && heatmapStatus === "loading"
                             ? "Computing heatmap…"
                             : <>Highlighted areas influenced the <b>{label}</b> prediction.</>}
